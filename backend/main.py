@@ -11,10 +11,7 @@ class Settings(BaseSettings):
     app_port: int = 8000
     debug: bool = False
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
 settings = Settings()
@@ -25,7 +22,7 @@ app = FastAPI(
     title=settings.app_name,
     description="Plataforma de integración de APIs, MCP e IA.",
     version=settings.app_version,
-    debug=settings.debug
+    debug=settings.debug,
 )
 
 
@@ -37,17 +34,14 @@ def inicio():
         "version": settings.app_version,
         "mensaje": "Bienvenido a NexoAI Hub",
         "entorno": settings.app_env,
-        "estado": "online"
+        "estado": "online",
     }
 
 
 # Estado del servidor
 @app.get("/health", tags=["Sistema"])
 def health():
-    return {
-        "status": "ok",
-        "service": settings.app_name
-    }
+    return {"status": "ok", "service": settings.app_name}
 
 
 # Información de la plataforma
@@ -62,6 +56,6 @@ def informacion():
             "mcp": "pending",
             "database": "pending",
             "integrations": "pending",
-            "automations": "pending"
-        }
+            "automations": "pending",
+        },
     }
