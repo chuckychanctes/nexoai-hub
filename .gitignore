@@ -1,0 +1,43 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Variables de entorno privadas
+.env
+.env.*
+!.env.example
+
+# Archivos Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Pruebas y cache
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Registros
+logs/
+*.log
+
+# Credenciales y certificados privados
+credentials.json
+secrets/
+*.pem
+*.key
+
+# Archivos temporales
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Dependencias futuras
+node_modules/
