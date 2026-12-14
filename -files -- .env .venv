@@ -1,0 +1,29 @@
+ backend/api/__init__.py              |   0
+ backend/api/v1/__init__.py           |   0
+ backend/api/v1/endpoints/__init__.py |   0
+ backend/api/v1/endpoints/modules.py  |  38 [32m++++++++++++[m
+ backend/api/v1/endpoints/projects.py |  79 [32m+++++++++++++++++++++++[m
+ backend/api/v1/endpoints/system.py   |  19 [32m++++++[m
+ backend/api/v1/router.py             |  14 [32m+++++[m
+ backend/core/__init__.py             |   0
+ backend/core/config.py               |  36 [32m+++++++++++[m
+ backend/core/exceptions.py           |  94 [32m++++++++++++++++++++++++++++[m
+ backend/core/logging.py              |  44 [32m+++++++++++++[m
+ backend/main.py                      |  66 [32m++++++++++[m[31m----------[m
+ backend/middleware/__init__.py       |   0
+ backend/middleware/request_logger.py |  48 [32m++++++++++++++[m
+ backend/schemas/__init__.py          |   0
+ backend/schemas/common.py            |   9 [32m+++[m
+ backend/schemas/module.py            |  16 [32m+++++[m
+ backend/schemas/project.py           |  38 [32m++++++++++++[m
+ backend/services/__init__.py         |   0
+ backend/services/module_service.py   | 105 [32m+++++++++++++++++++++++++++++++[m
+ backend/services/project_service.py  |  74 [32m++++++++++++++++++++++[m
+ backend/services/system_service.py   |  23 [32m+++++++[m
+ backend/utils/__init__.py            |   0
+ docs/etapa-02-backend.md             |  42 [32m+++++++++++++[m
+ tests/test_main.py                   |   2 [32m+[m[31m-[m
+ tests/test_middleware.py             |  38 [32m++++++++++++[m
+ tests/test_modules.py                |  44 [32m+++++++++++++[m
+ tests/test_projects.py               | 117 [32m+++++++++++++++++++++++++++++++++++[m
+ 28 files changed, 912 insertions(+), 34 deletions(-)
