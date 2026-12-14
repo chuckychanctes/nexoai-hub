@@ -1,32 +1,49 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from backend.api.v1.router import api_router
+from backend.core.config import settings
+from backend.core.exceptions import register_exception_handlers
+from backend.core.logging import logger
+from backend.middleware.request_logger import RequestLoggerMiddleware
+from backend.services.system_service import get_health_status
 
 
-# Configuración del sistema
-class Settings(BaseSettings):
-    app_name: str = "NexoAI Hub"
-    app_version: str = "0.1.0"
-    app_env: str = "development"
-    app_host: str = "127.0.0.1"
-    app_port: int = 8000
-    debug: bool = False
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info(
+        "Iniciando %s v%s",
+        settings.app_name,
+        settings.app_version,
+    )
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    yield
 
-
-settings = Settings()
+    logger.info("Deteniendo NexoAI Hub")
 
 
-# Creación de la aplicación
 app = FastAPI(
     title=settings.app_name,
-    description="Plataforma de integración de APIs, MCP e IA.",
+    description=(
+        "Plataforma modular de integracion de APIs, MCP e inteligencia artificial."
+    ),
     version=settings.app_version,
     debug=settings.debug,
+    lifespan=lifespan,
 )
 
 
-# Ruta principal
+app.add_middleware(RequestLoggerMiddleware)
+
+register_exception_handlers(app)
+
+app.include_router(
+    api_router,
+    prefix=settings.api_prefix,
+)
+
+
 @app.get("/", tags=["General"])
 def inicio():
     return {
@@ -38,24 +55,6 @@ def inicio():
     }
 
 
-# Estado del servidor
 @app.get("/health", tags=["Sistema"])
 def health():
-    return {"status": "ok", "service": settings.app_name}
-
-
-# Información de la plataforma
-@app.get("/api/v1/info", tags=["Sistema"])
-def informacion():
-    return {
-        "nombre": settings.app_name,
-        "version": settings.app_version,
-        "etapa": 1,
-        "modulos": {
-            "backend": "active",
-            "mcp": "pending",
-            "database": "pending",
-            "integrations": "pending",
-            "automations": "pending",
-        },
-    }
+    return get_health_status()

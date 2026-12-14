@@ -27,7 +27,7 @@ def test_informacion():
 
     data = response.json()
 
-    assert data["etapa"] == 1
+    assert data["etapa"] == 2
     assert data["modulos"]["backend"] == "active"
 
 
