@@ -5,11 +5,11 @@ def get_system_info():
     return {
         "nombre": settings.app_name,
         "version": settings.app_version,
-        "etapa": 2,
+        "etapa": 3,
         "modulos": {
             "backend": "active",
             "mcp": "pending",
-            "database": "pending",
+            "database": "active",
             "integrations": "pending",
             "automations": "pending",
         },

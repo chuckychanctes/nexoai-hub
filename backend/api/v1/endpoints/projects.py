@@ -1,18 +1,18 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
+from backend.database.session import get_db
 from backend.schemas.common import APIResponse
 from backend.schemas.project import (
     ProjectCreate,
+    ProjectSchema,
     ProjectUpdate,
 )
 from backend.services.project_service import (
-    create_project,
-    delete_project,
-    get_project,
-    list_projects,
-    update_project,
+    ProjectService,
 )
 
 router = APIRouter(
@@ -21,11 +21,19 @@ router = APIRouter(
 )
 
 
+DatabaseSession = Annotated[
+    Session,
+    Depends(get_db),
+]
+
+
 @router.get("", response_model=APIResponse)
-def listar_proyectos():
+def listar_proyectos(db: DatabaseSession):
+    service = ProjectService(db)
+
     return APIResponse(
         message="Listado de proyectos",
-        data=list_projects(),
+        data=service.list_projects(),
     )
 
 
@@ -34,10 +42,15 @@ def listar_proyectos():
     response_model=APIResponse,
     status_code=201,
 )
-def crear_proyecto(data: ProjectCreate):
+def crear_proyecto(
+    data: ProjectCreate,
+    db: DatabaseSession,
+):
+    service = ProjectService(db)
+
     return APIResponse(
         message="Proyecto creado correctamente",
-        data=create_project(data),
+        data=service.create_project(data),
     )
 
 
@@ -45,10 +58,17 @@ def crear_proyecto(data: ProjectCreate):
     "/{project_id}",
     response_model=APIResponse,
 )
-def obtener_proyecto(project_id: UUID):
+def obtener_proyecto(
+    project_id: UUID,
+    db: DatabaseSession,
+):
+    service = ProjectService(db)
+
+    project = service.get_project(project_id)
+
     return APIResponse(
         message="Proyecto encontrado",
-        data=get_project(project_id),
+        data=ProjectSchema.model_validate(project),
     )
 
 
@@ -59,10 +79,16 @@ def obtener_proyecto(project_id: UUID):
 def actualizar_proyecto(
     project_id: UUID,
     data: ProjectUpdate,
+    db: DatabaseSession,
 ):
+    service = ProjectService(db)
+
     return APIResponse(
         message="Proyecto actualizado correctamente",
-        data=update_project(project_id, data),
+        data=service.update_project(
+            project_id,
+            data,
+        ),
     )
 
 
@@ -70,8 +96,13 @@ def actualizar_proyecto(
     "/{project_id}",
     response_model=APIResponse,
 )
-def eliminar_proyecto(project_id: UUID):
-    delete_project(project_id)
+def eliminar_proyecto(
+    project_id: UUID,
+    db: DatabaseSession,
+):
+    service = ProjectService(db)
+
+    service.delete_project(project_id)
 
     return APIResponse(
         message="Proyecto eliminado correctamente",

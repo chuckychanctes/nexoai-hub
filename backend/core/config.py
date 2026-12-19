@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     app_name: str = "NexoAI Hub"
-    app_version: str = "0.2.0"
+    app_version: str = "0.3.0"
     app_env: str = "development"
 
     app_host: str = "127.0.0.1"
@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
 
     log_level: str = "INFO"
+
+    database_url: str = "sqlite:///./data/nexoai.db"
+    database_echo: bool = False
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
@@ -33,7 +36,7 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if not value.startswith("/"):
-            raise ValueError("API_PREFIX debe comenzar con '/'. Ejemplo: /api/v1")
+            raise ValueError("API_PREFIX debe comenzar con '/'.")
 
         if value.endswith("/"):
             raise ValueError("API_PREFIX no debe terminar con '/'.")

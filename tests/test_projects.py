@@ -1,24 +1,7 @@
 from uuid import uuid4
 
-import pytest
-from fastapi.testclient import TestClient
 
-from backend.main import app
-from backend.services.project_service import PROJECTS
-
-client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def limpiar_proyectos():
-    PROJECTS.clear()
-
-    yield
-
-    PROJECTS.clear()
-
-
-def crear_proyecto_prueba():
+def crear_proyecto_prueba(client):
     response = client.post(
         "/api/v1/projects",
         json={
@@ -32,22 +15,22 @@ def crear_proyecto_prueba():
     return response.json()["data"]
 
 
-def test_listar_proyectos():
+def test_listar_proyectos(client):
     response = client.get("/api/v1/projects")
 
     assert response.status_code == 200
     assert response.json()["data"] == []
 
 
-def test_crear_proyecto():
-    project = crear_proyecto_prueba()
+def test_crear_proyecto(client):
+    project = crear_proyecto_prueba(client)
 
     assert project["name"] == "Archivo Enigma"
     assert project["status"] == "active"
 
 
-def test_obtener_proyecto():
-    project = crear_proyecto_prueba()
+def test_obtener_proyecto(client):
+    project = crear_proyecto_prueba(client)
 
     response = client.get(f"/api/v1/projects/{project['id']}")
 
@@ -55,12 +38,14 @@ def test_obtener_proyecto():
     assert response.json()["data"]["id"] == project["id"]
 
 
-def test_actualizar_proyecto():
-    project = crear_proyecto_prueba()
+def test_actualizar_proyecto(client):
+    project = crear_proyecto_prueba(client)
 
     response = client.patch(
         f"/api/v1/projects/{project['id']}",
-        json={"name": "Archivo Enigma actualizado"},
+        json={
+            "name": "Archivo Enigma actualizado",
+        },
     )
 
     assert response.status_code == 200
@@ -68,8 +53,8 @@ def test_actualizar_proyecto():
     assert response.json()["data"]["name"] == "Archivo Enigma actualizado"
 
 
-def test_eliminar_proyecto():
-    project = crear_proyecto_prueba()
+def test_eliminar_proyecto(client):
+    project = crear_proyecto_prueba(client)
 
     response = client.delete(f"/api/v1/projects/{project['id']}")
 
@@ -80,7 +65,7 @@ def test_eliminar_proyecto():
     assert response.status_code == 404
 
 
-def test_proyecto_inexistente():
+def test_proyecto_inexistente(client):
     response = client.get(f"/api/v1/projects/{uuid4()}")
 
     assert response.status_code == 404
@@ -88,7 +73,7 @@ def test_proyecto_inexistente():
     assert response.json()["error"]["code"] == "PROJECT_NOT_FOUND"
 
 
-def test_proyecto_invalido():
+def test_proyecto_invalido(client):
     response = client.post(
         "/api/v1/projects",
         json={"name": "A"},

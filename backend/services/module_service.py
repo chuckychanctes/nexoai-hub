@@ -20,6 +20,7 @@ MODULES = [
         name="Database",
         description="Persistencia de datos",
         category="system",
+        status="active",
     ),
     ModuleSchema(
         id="whatsapp",

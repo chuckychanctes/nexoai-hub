@@ -1,73 +1,81 @@
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import UUID
+
+from sqlalchemy.orm import Session
 
 from backend.core.exceptions import NexoAIException
+from backend.models.project import Project
+from backend.repositories.project_repository import (
+    ProjectRepository,
+)
 from backend.schemas.project import (
     ProjectCreate,
     ProjectSchema,
     ProjectUpdate,
 )
 
-PROJECTS: dict[UUID, ProjectSchema] = {}
 
+class ProjectService:
+    def __init__(self, db: Session):
+        self.db = db
+        self.repository = ProjectRepository(db)
 
-def list_projects():
-    return list(PROJECTS.values())
+    def list_projects(self):
+        projects = self.repository.list_all()
 
+        return [ProjectSchema.model_validate(project) for project in projects]
 
-def get_project(project_id: UUID):
-    project = PROJECTS.get(project_id)
+    def get_project(self, project_id: UUID):
+        project = self.repository.get_by_id(project_id)
 
-    if project is None:
-        raise NexoAIException(
-            message="Proyecto no encontrado",
-            status_code=404,
-            code="PROJECT_NOT_FOUND",
+        if project is None:
+            raise NexoAIException(
+                message="Proyecto no encontrado",
+                status_code=404,
+                code="PROJECT_NOT_FOUND",
+            )
+
+        return project
+
+    def create_project(self, data: ProjectCreate):
+        project = Project(
+            name=data.name,
+            description=data.description,
+            status="active",
         )
 
-    return project
+        project = self.repository.create(project)
 
+        self.db.commit()
 
-def create_project(data: ProjectCreate):
-    now = datetime.now(UTC)
+        return ProjectSchema.model_validate(project)
 
-    project = ProjectSchema(
-        id=uuid4(),
-        name=data.name,
-        description=data.description,
-        status="active",
-        created_at=now,
-        updated_at=now,
-    )
+    def update_project(
+        self,
+        project_id: UUID,
+        data: ProjectUpdate,
+    ):
+        project = self.get_project(project_id)
 
-    PROJECTS[project.id] = project
+        changes = data.model_dump(
+            exclude_unset=True,
+            exclude_none=True,
+        )
 
-    return project
+        changes["updated_at"] = datetime.now(UTC)
 
+        project = self.repository.update(
+            project,
+            changes,
+        )
 
-def update_project(
-    project_id: UUID,
-    data: ProjectUpdate,
-):
-    project = get_project(project_id)
+        self.db.commit()
 
-    changes = data.model_dump(
-        exclude_unset=True,
-        exclude_none=True,
-    )
+        return ProjectSchema.model_validate(project)
 
-    changes["updated_at"] = datetime.now(UTC)
+    def delete_project(self, project_id: UUID):
+        project = self.get_project(project_id)
 
-    updated_project = project.model_copy(
-        update=changes,
-    )
+        self.repository.delete(project)
 
-    PROJECTS[project_id] = updated_project
-
-    return updated_project
-
-
-def delete_project(project_id: UUID):
-    get_project(project_id)
-
-    del PROJECTS[project_id]
+        self.db.commit()
