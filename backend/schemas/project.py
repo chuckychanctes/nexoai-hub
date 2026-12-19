@@ -1,12 +1,20 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+)
 
 
 class ProjectCreate(BaseModel):
-    name: str = Field(min_length=3, max_length=100)
+    name: str = Field(
+        min_length=3,
+        max_length=100,
+    )
 
     description: str = Field(
         default="",
@@ -30,9 +38,21 @@ class ProjectUpdate(BaseModel):
 
 
 class ProjectSchema(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
+
     id: UUID
     name: str
     description: str
     status: Literal["active", "inactive"]
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("created_at", "updated_at")
+    @classmethod
+    def normalize_datetime(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+
+        return value.astimezone(UTC)
