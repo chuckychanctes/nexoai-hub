@@ -49,12 +49,14 @@ MODULES = [
         name="TikTok",
         description="Gestion de contenido",
         category="social",
+        status="active",
     ),
     ModuleSchema(
         id="youtube",
         name="YouTube",
         description="Gestion de videos",
         category="social",
+        status="active",
     ),
     ModuleSchema(
         id="email",
