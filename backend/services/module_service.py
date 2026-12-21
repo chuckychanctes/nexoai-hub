@@ -35,12 +35,14 @@ MODULES = [
         name="Instagram",
         description="Integracion con Instagram",
         category="social",
+        status="active",
     ),
     ModuleSchema(
         id="facebook",
         name="Facebook",
         description="Integracion con Facebook",
         category="social",
+        status="active",
     ),
     ModuleSchema(
         id="tiktok",

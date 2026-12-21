@@ -5,6 +5,7 @@ from backend.api.v1.endpoints import (
     auth,
     email,
     machine,
+    meta,
     modules,
     project_members,
     projects,
@@ -24,3 +25,4 @@ api_router.include_router(machine.router)
 api_router.include_router(email.router)
 api_router.include_router(whatsapp.router)
 api_router.include_router(whatsapp.webhook_router)
+api_router.include_router(meta.router)
