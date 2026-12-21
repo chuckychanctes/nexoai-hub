@@ -9,6 +9,7 @@ from backend.api.v1.endpoints import (
     project_members,
     projects,
     system,
+    whatsapp,
 )
 
 api_router = APIRouter()
@@ -21,3 +22,5 @@ api_router.include_router(project_members.router)
 api_router.include_router(api_keys.router)
 api_router.include_router(machine.router)
 api_router.include_router(email.router)
+api_router.include_router(whatsapp.router)
+api_router.include_router(whatsapp.webhook_router)

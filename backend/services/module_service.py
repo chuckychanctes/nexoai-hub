@@ -28,6 +28,7 @@ MODULES = [
         name="WhatsApp",
         description="Mensajeria y atencion al cliente",
         category="messaging",
+        status="active",
     ),
     ModuleSchema(
         id="instagram",
