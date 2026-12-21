@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from backend.api.v1.endpoints import (
+    ai,
     api_keys,
     auth,
     email,
@@ -28,3 +29,4 @@ api_router.include_router(whatsapp.router)
 api_router.include_router(whatsapp.webhook_router)
 api_router.include_router(meta.router)
 api_router.include_router(video_platforms.router)
+api_router.include_router(ai.router)

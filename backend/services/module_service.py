@@ -76,6 +76,7 @@ MODULES = [
         name="Artificial Intelligence",
         description="Integracion con modelos de IA",
         category="ai",
+        status="active",
     ),
     ModuleSchema(
         id="n8n",
