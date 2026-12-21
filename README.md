@@ -1,75 +1,85 @@
 # NexoAI Hub
 
-Plataforma modular de integración de APIs,
-inteligencia artificial, MCP y automatizaciones.
+Plataforma modular de integración de APIs, inteligencia artificial, MCP y automatizaciones.
 
 ## Versión
 
-0.1.0
+`0.4.0` (en desarrollo)
 
 ## Estado del proyecto
 
-Etapa 1 - Preparación del entorno.
+- [x] Etapa 1: Preparación del entorno (`v0.1.0`)
+- [x] Etapa 2: Backend principal y API REST (`v0.2.0`)
+- [x] Etapa 3: Base de datos y persistencia (`v0.3.0`)
+- [x] Etapa 4: Autenticación, seguridad, RBAC y API Keys (`v0.4.0`)
+- [x] Etapa 5: Servidor MCP base (`stdio`, herramientas, recursos y prompts)
+- [x] Etapa 6: Panel de administración web (`/admin`)
+- [ ] Etapas 7 a 16: Integraciones, IA, voz/audio, webhooks, n8n y despliegue
 
 ## Tecnologías
 
-- Python 3.12
-- FastAPI
-- Uvicorn
-- Git
-- Pytest
+- Python 3.13
+- FastAPI + Uvicorn
+- SQLAlchemy 2 + SQLite + Alembic
+- PyJWT + Argon2 (`pwdlib`)
+- MCP (`FastMCP`)
+- Pytest + Ruff
 
 ## Instalación en Windows
 
-Crear el entorno virtual:
+Crear y activar el entorno virtual:
 
-    py -3.12 -m venv .venv
-
-Activar el entorno:
-
-    .\.venv\Scripts\Activate.ps1
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
 Instalar dependencias:
 
-    python -m pip install -r requirements.lock.txt
+```powershell
+python -m pip install -r requirements.lock.txt
+```
 
-Crear configuración local:
+Crear configuración local y generar un `JWT_SECRET_KEY` de al menos 64 caracteres:
 
-    Copy-Item .env.example .env
+```powershell
+Copy-Item .env.example .env
+```
 
-## Ejecutar el servidor
+Aplicar migraciones de base de datos:
 
-    python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```powershell
+python -m alembic upgrade head
+```
 
-## URLs disponibles
+## Ejecutar el servidor API y Panel Web
 
-- API: http://127.0.0.1:8000/
-- Health: http://127.0.0.1:8000/health
-- Swagger: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
+```powershell
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-## Pruebas
+URLs disponibles en desarrollo:
 
-    python -m pytest -v
+- API: `http://127.0.0.1:8000/`
+- Health: `http://127.0.0.1:8000/health`
+- Panel de administración: `http://127.0.0.1:8000/admin`
+- Swagger: `http://127.0.0.1:8000/docs` (deshabilitado cuando `APP_ENV=production`)
+- ReDoc: `http://127.0.0.1:8000/redoc` (deshabilitado cuando `APP_ENV=production`)
 
-## Módulos futuros
+## Ejecutar el Servidor MCP (`stdio`)
 
-- Servidor MCP
-- Panel administrativo
-- WhatsApp
-- Instagram
-- Facebook
-- TikTok
-- YouTube
-- Correo electrónico
-- Inteligencia artificial
-- Voz y transcripción
-- Automatizaciones n8n
+```powershell
+python -m mcp_server.server
+```
+
+## Pruebas y calidad de código
+
+```powershell
+python -m ruff check .
+python -m pytest -v
+```
 
 ## Seguridad
 
-No compartir archivos .env, tokens ni credenciales.
-
-## Estado
-
-Proyecto en desarrollo.
+- No subir archivos `.env`, bases de datos locales (`data/*.db`), logs ni credenciales a Git.
+- Consultar [docs/SECURITY.md](docs/SECURITY.md) para el detalle de controles activos.

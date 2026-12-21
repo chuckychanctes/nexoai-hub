@@ -1,7 +1,12 @@
 from fastapi import APIRouter
 
 from backend.api.v1.endpoints import (
+    api_keys,
+    auth,
+    email,
+    machine,
     modules,
+    project_members,
     projects,
     system,
 )
@@ -11,3 +16,8 @@ api_router = APIRouter()
 api_router.include_router(system.router)
 api_router.include_router(modules.router)
 api_router.include_router(projects.router)
+api_router.include_router(auth.router)
+api_router.include_router(project_members.router)
+api_router.include_router(api_keys.router)
+api_router.include_router(machine.router)
+api_router.include_router(email.router)

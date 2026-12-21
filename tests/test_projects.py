@@ -1,8 +1,8 @@
 from uuid import uuid4
 
 
-def crear_proyecto_prueba(client):
-    response = client.post(
+def crear_proyecto_prueba(admin_client):
+    response = admin_client.post(
         "/api/v1/projects",
         json={
             "name": "Archivo Enigma",
@@ -15,33 +15,35 @@ def crear_proyecto_prueba(client):
     return response.json()["data"]
 
 
-def test_listar_proyectos(client):
-    response = client.get("/api/v1/projects")
+def test_listar_proyectos(admin_client):
+    response = admin_client.get("/api/v1/projects")
 
     assert response.status_code == 200
+    assert response.json()["success"] is True
     assert response.json()["data"] == []
 
 
-def test_crear_proyecto(client):
-    project = crear_proyecto_prueba(client)
+def test_crear_proyecto(admin_client):
+    project = crear_proyecto_prueba(admin_client)
 
     assert project["name"] == "Archivo Enigma"
     assert project["status"] == "active"
+    assert "id" in project
 
 
-def test_obtener_proyecto(client):
-    project = crear_proyecto_prueba(client)
+def test_obtener_proyecto(admin_client):
+    project = crear_proyecto_prueba(admin_client)
 
-    response = client.get(f"/api/v1/projects/{project['id']}")
+    response = admin_client.get(f"/api/v1/projects/{project['id']}")
 
     assert response.status_code == 200
     assert response.json()["data"]["id"] == project["id"]
 
 
-def test_actualizar_proyecto(client):
-    project = crear_proyecto_prueba(client)
+def test_actualizar_proyecto(admin_client):
+    project = crear_proyecto_prueba(admin_client)
 
-    response = client.patch(
+    response = admin_client.patch(
         f"/api/v1/projects/{project['id']}",
         json={
             "name": "Archivo Enigma actualizado",
@@ -49,36 +51,33 @@ def test_actualizar_proyecto(client):
     )
 
     assert response.status_code == 200
-
     assert response.json()["data"]["name"] == "Archivo Enigma actualizado"
 
 
-def test_eliminar_proyecto(client):
-    project = crear_proyecto_prueba(client)
+def test_eliminar_proyecto(admin_client):
+    project = crear_proyecto_prueba(admin_client)
 
-    response = client.delete(f"/api/v1/projects/{project['id']}")
+    response = admin_client.delete(f"/api/v1/projects/{project['id']}")
 
     assert response.status_code == 200
 
-    response = client.get(f"/api/v1/projects/{project['id']}")
+    response = admin_client.get(f"/api/v1/projects/{project['id']}")
 
     assert response.status_code == 404
 
 
-def test_proyecto_inexistente(client):
-    response = client.get(f"/api/v1/projects/{uuid4()}")
+def test_proyecto_inexistente(admin_client):
+    response = admin_client.get(f"/api/v1/projects/{uuid4()}")
 
     assert response.status_code == 404
-
     assert response.json()["error"]["code"] == "PROJECT_NOT_FOUND"
 
 
-def test_proyecto_invalido(client):
-    response = client.post(
+def test_proyecto_invalido(admin_client):
+    response = admin_client.post(
         "/api/v1/projects",
         json={"name": "A"},
     )
 
     assert response.status_code == 422
-
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"

@@ -8,7 +8,7 @@ def get_system_info():
         "etapa": 3,
         "modulos": {
             "backend": "active",
-            "mcp": "pending",
+            "mcp": "active",
             "database": "active",
             "integrations": "pending",
             "automations": "pending",

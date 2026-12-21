@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 echo "======================================"
-echo "          NexoAI Hub v0.3.0"
+echo "          NexoAI Hub v0.4.0"
 echo "======================================"
 
 if [ ! -f ".venv/Scripts/activate" ]; then

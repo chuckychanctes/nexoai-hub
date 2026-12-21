@@ -50,32 +50,36 @@ def register_exception_handlers(app: FastAPI):
         )
 
     @app.exception_handler(RequestValidationError)
-    async def validation_error(
+    async def validation_exception_handler(
         request: Request,
         exc: RequestValidationError,
     ):
+        details = [
+            {
+                "field": ".".join(str(item) for item in error["loc"]),
+                "message": "Valor no valido",
+            }
+            for error in exc.errors()
+        ]
+
         return JSONResponse(
             status_code=422,
             content={
                 "success": False,
                 "error": {
                     "code": "VALIDATION_ERROR",
-                    "message": "Los datos enviados no son validos",
-                    "details": [
-                        {
-                            "field": ".".join(str(part) for part in error["loc"]),
-                            "message": error["msg"],
-                        }
-                        for error in exc.errors()
-                    ],
+                    "message": ("Los datos enviados no son validos"),
+                    "details": details,
                 },
             },
         )
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception):
+        request_id = getattr(request.state, "request_id", None)
         logger.error(
-            "Error interno en %s",
+            "request_id=%s error interno en %s",
+            request_id,
             request.url.path,
             exc_info=exc,
         )

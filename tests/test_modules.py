@@ -21,8 +21,8 @@ def test_resumen_modulos():
     data = response.json()["data"]
 
     assert data["total"] == 12
-    assert data["active"] == 2
-    assert data["pending"] == 10
+    assert data["active"] == 4
+    assert data["pending"] == 8
 
 
 def test_obtener_modulo():

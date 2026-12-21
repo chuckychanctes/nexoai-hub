@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import inspect, select
 
 from backend.models.project import Project
+from backend.models.project_member import ProjectMember
 from backend.repositories.project_repository import (
     ProjectRepository,
 )
@@ -14,8 +15,8 @@ def test_tabla_projects(test_engine):
     assert "projects" in inspector.get_table_names()
 
 
-def test_estado_database(client):
-    response = client.get("/api/v1/system/database")
+def test_estado_database(admin_client):
+    response = admin_client.get("/api/v1/system/database")
 
     assert response.status_code == 200
 
@@ -30,14 +31,12 @@ def test_persistencia_entre_sesiones(session_factory):
     with session_factory() as db:
         repository = ProjectRepository(db)
 
-        project = repository.create(
-            Project(
-                name="Proyecto persistente",
-                description="Prueba de persistencia",
-                status="active",
-            )
+        project = Project(
+            name="Proyecto persistente",
+            description="Prueba de persistencia",
         )
 
+        repository.create(project)
         db.commit()
 
         project_id = project.id
@@ -52,10 +51,10 @@ def test_persistencia_entre_sesiones(session_factory):
 
 
 def test_api_guarda_en_database(
-    client,
+    admin_client,
     session_factory,
 ):
-    response = client.post(
+    response = admin_client.post(
         "/api/v1/projects",
         json={
             "name": "Proyecto API",
@@ -68,20 +67,17 @@ def test_api_guarda_en_database(
     project_id = UUID(response.json()["data"]["id"])
 
     with session_factory() as db:
-        project = db.get(
-            Project,
-            project_id,
-        )
+        project = db.get(Project, project_id)
 
         assert project is not None
         assert project.name == "Proyecto API"
 
 
 def test_eliminacion_en_database(
-    client,
+    admin_client,
     session_factory,
 ):
-    response = client.post(
+    response = admin_client.post(
         "/api/v1/projects",
         json={
             "name": "Proyecto para eliminar",
@@ -92,7 +88,7 @@ def test_eliminacion_en_database(
 
     project_id = response.json()["data"]["id"]
 
-    response = client.delete(f"/api/v1/projects/{project_id}")
+    response = admin_client.delete(f"/api/v1/projects/{project_id}")
 
     assert response.status_code == 200
 
@@ -103,13 +99,13 @@ def test_eliminacion_en_database(
 
 
 def test_database_no_preparada(
-    client,
+    admin_client,
     test_engine,
 ):
+    ProjectMember.__table__.drop(test_engine)
     Project.__table__.drop(test_engine)
 
-    response = client.get("/api/v1/system/database")
+    response = admin_client.get("/api/v1/system/database")
 
     assert response.status_code == 503
-
     assert response.json()["error"]["code"] == "DATABASE_NOT_READY"

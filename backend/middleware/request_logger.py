@@ -30,8 +30,10 @@ class RequestLoggerMiddleware(BaseHTTPMiddleware):
         duration = (perf_counter() - start_time) * 1000
 
         response.headers["X-Request-ID"] = request_id
-
         response.headers["X-Process-Time"] = f"{duration:.2f}ms"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
 
         logger.info(
             "request_id=%s method=%s path=%s status=%s duration=%.2fms",

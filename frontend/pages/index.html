@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoAI Hub — Panel de Administracion</title>
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <section id="auth-section" class="auth-wrapper">
+    <div class="auth-card">
+      <h1>NexoAI Hub</h1>
+      <p class="subtitle">Panel de administracion</p>
+
+      <div class="tabs">
+        <button id="tab-login" type="button" class="tab-btn active">Iniciar sesion</button>
+        <button id="tab-register" type="button" class="tab-btn">Registrarse</button>
+      </div>
+
+      <div id="auth-feedback" class="alert hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Correo electronico</label>
+          <input id="login-email" type="email" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contrasena</label>
+          <input id="login-password" type="password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label for="register-name">Nombre completo</label>
+          <input id="register-name" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="register-email">Correo electronico</label>
+          <input id="register-email" type="email" required />
+        </div>
+        <div class="form-group">
+          <label for="register-password">Contrasena (min. 12 caracteres)</label>
+          <input id="register-password" type="password" minlength="12" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Crear cuenta</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="app-section" class="layout hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">NexoAI Hub</div>
+        <nav class="nav-list">
+          <button type="button" class="nav-btn active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="nav-btn" data-view="projects">Proyectos</button>
+          <button type="button" class="nav-btn" data-view="members">Miembros</button>
+          <button type="button" class="nav-btn" data-view="apikeys">API Keys</button>
+          <button type="button" class="nav-btn" data-view="modules">Modulos y Servicios</button>
+          <button type="button" class="nav-btn" data-view="settings">Configuracion</button>
+        </nav>
+      </div>
+
+      <div class="user-box">
+        <strong id="sidebar-user-name">-</strong>
+        <div id="sidebar-user-email" class="user-email">-</div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-full">Cerrar sesion</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="global-feedback" class="alert hidden"></div>
+
+      <section id="view-dashboard" class="view-panel">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+        </div>
+        <div class="grid-cards">
+          <div class="card">
+            <div id="metric-health" class="metric-value">-</div>
+            <div class="metric-label">Estado del sistema</div>
+          </div>
+          <div class="card">
+            <div id="metric-version" class="metric-value">-</div>
+            <div class="metric-label">Version</div>
+          </div>
+          <div class="card">
+            <div id="metric-modules-active" class="metric-value">-</div>
+            <div class="metric-label">Modulos activos</div>
+          </div>
+          <div class="card">
+            <div id="metric-modules-pending" class="metric-value">-</div>
+            <div class="metric-label">Modulos pendientes</div>
+          </div>
+        </div>
+        <div id="db-status-card" class="card hidden">
+          <h3>Base de datos</h3>
+          <p id="db-status-body">-</p>
+        </div>
+      </section>
+
+      <section id="view-projects" class="view-panel hidden">
+        <div class="page-header">
+          <h2>Proyectos</h2>
+        </div>
+        <div class="card">
+          <h3>Crear proyecto</h3>
+          <form id="create-project-form" class="inline-form">
+            <div class="form-group">
+              <label for="project-name">Nombre</label>
+              <input id="project-name" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="project-desc">Descripcion</label>
+              <input id="project-desc" type="text" />
+            </div>
+            <button type="submit" class="btn btn-primary">Crear</button>
+          </form>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Proyecto</th>
+                <th>Descripcion</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="projects-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-members" class="view-panel hidden">
+        <div class="page-header">
+          <h2>Miembros por proyecto</h2>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label for="members-project-select">Proyecto</label>
+            <select id="members-project-select"></select>
+          </div>
+          <form id="add-member-form" class="inline-form">
+            <div class="form-group">
+              <label for="member-user-id">UUID de usuario</label>
+              <input id="member-user-id" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="member-role">Rol</label>
+              <select id="member-role">
+                <option value="viewer">viewer</option>
+                <option value="operator">operator</option>
+                <option value="admin">admin</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Agregar</button>
+          </form>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario ID</th>
+                <th>Rol</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-apikeys" class="view-panel hidden">
+        <div class="page-header">
+          <h2>API Keys</h2>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label for="apikeys-project-select">Proyecto</label>
+            <select id="apikeys-project-select"></select>
+          </div>
+          <form id="create-apikey-form" class="inline-form">
+            <div class="form-group">
+              <label for="apikey-name">Nombre</label>
+              <input id="apikey-name" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="apikey-scope">Scope</label>
+              <select id="apikey-scope">
+                <option value="project:read">project:read</option>
+                <option value="integrations:read">integrations:read</option>
+                <option value="automations:read">automations:read</option>
+                <option value="automations:execute">automations:execute</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="apikey-days">Expira (dias)</label>
+              <input id="apikey-days" type="number" min="1" max="365" value="30" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Generar</button>
+          </form>
+          <div id="created-apikey-box" class="alert alert-success hidden">
+            Guarda esta clave ahora (no volvera a mostrarse):
+            <div id="created-apikey-value" class="secret-box"></div>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre / ID</th>
+                <th>Scopes</th>
+                <th>Estado</th>
+                <th>Vence</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="apikeys-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-modules" class="view-panel hidden">
+        <div class="page-header">
+          <h2>Modulos y Servicios</h2>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Modulo</th>
+                <th>Categoria</th>
+                <th>Descripcion</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="modules-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view-panel hidden">
+        <div class="page-header">
+          <h2>Configuracion y Perfil</h2>
+        </div>
+        <div class="card">
+          <p><strong>ID:</strong> <span id="settings-id">-</span></p>
+          <p><strong>Nombre:</strong> <span id="settings-name">-</span></p>
+          <p><strong>Correo:</strong> <span id="settings-email">-</span></p>
+          <p><strong>Tipo de cuenta:</strong> <span id="settings-role">-</span></p>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

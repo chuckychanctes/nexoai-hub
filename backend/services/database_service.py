@@ -8,16 +8,31 @@ from backend.core.exceptions import NexoAIException
 
 logger = logging.getLogger(__name__)
 
+REQUIRED_TABLES = {
+    "users",
+    "projects",
+    "project_members",
+    "api_keys",
+}
 
-def get_database_status(db: Session):
+
+def get_database_status(db: Session) -> dict:
     try:
         db.execute(text("SELECT 1"))
 
-        inspector = inspect(db.connection())
+        connection = db.connection()
+        inspector = inspect(connection)
 
-        tables = inspector.get_table_names()
+        tables = set(inspector.get_table_names())
 
-        if "projects" not in tables:
+        missing_tables = REQUIRED_TABLES - tables
+
+        if missing_tables:
+            logger.warning(
+                "Tablas requeridas faltantes: %s",
+                ", ".join(sorted(missing_tables)),
+            )
+
             raise NexoAIException(
                 message="Migraciones pendientes",
                 status_code=503,
@@ -26,13 +41,15 @@ def get_database_status(db: Session):
 
         return {
             "status": "connected",
-            "engine": db.get_bind().dialect.name,
+            "engine": connection.dialect.name,
             "tables": sorted(tables),
             "total_tables": len(tables),
+            "required_tables": sorted(REQUIRED_TABLES),
+            "schema_ready": True,
         }
 
     except SQLAlchemyError:
-        logger.exception("Error de conexion con la base de datos")
+        logger.exception("Error al verificar la base de datos")
 
         raise NexoAIException(
             message="Base de datos no disponible",

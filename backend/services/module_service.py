@@ -14,6 +14,7 @@ MODULES = [
         name="MCP Server",
         description="Herramientas para inteligencia artificial",
         category="ai",
+        status="active",
     ),
     ModuleSchema(
         id="database",
@@ -57,6 +58,7 @@ MODULES = [
         name="Email",
         description="Gestion de correo electronico",
         category="communication",
+        status="active",
     ),
     ModuleSchema(
         id="voice",

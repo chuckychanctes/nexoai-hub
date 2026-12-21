@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.models.project import Project
+from backend.models.project_member import ProjectMember
 
 
 class ProjectRepository:
@@ -43,3 +44,22 @@ class ProjectRepository:
     def delete(self, project: Project):
         self.db.delete(project)
         self.db.flush()
+
+    def list_by_user(
+        self,
+        user_id: UUID,
+    ) -> list[Project]:
+        statement = (
+            select(Project)
+            .join(
+                ProjectMember,
+                ProjectMember.project_id == Project.id,
+            )
+            .where(ProjectMember.user_id == user_id)
+            .order_by(
+                Project.created_at.desc(),
+                Project.id,
+            )
+        )
+
+        return list(self.db.scalars(statement).all())
