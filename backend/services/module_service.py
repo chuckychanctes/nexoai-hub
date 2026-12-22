@@ -70,6 +70,7 @@ MODULES = [
         name="Voice",
         description="Voz y transcripcion de audio",
         category="ai",
+        status="active",
     ),
     ModuleSchema(
         id="ai",

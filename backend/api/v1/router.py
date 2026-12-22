@@ -12,6 +12,7 @@ from backend.api.v1.endpoints import (
     projects,
     system,
     video_platforms,
+    voice,
     whatsapp,
 )
 
@@ -30,3 +31,4 @@ api_router.include_router(whatsapp.webhook_router)
 api_router.include_router(meta.router)
 api_router.include_router(video_platforms.router)
 api_router.include_router(ai.router)
+api_router.include_router(voice.router)
